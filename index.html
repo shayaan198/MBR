@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sales Analytics Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <header class="app-header">
+    <h1>Sales Analytics</h1>
+    <div class="header-actions">
+      <input id="dateStart" type="date" />
+      <span>to</span>
+      <input id="dateEnd" type="date" />
+      <button id="applyFilters" type="button">Apply</button>
+      <button id="addSaleBtn" type="button">Add Sale</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="kpis">
+      <div class="kpi-card">
+        <div class="kpi-label">Total Sales</div>
+        <div id="kpiTotalSales" class="kpi-value">₹0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Orders</div>
+        <div id="kpiOrders" class="kpi-value">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Avg Order Value</div>
+        <div id="kpiAOV" class="kpi-value">₹0</div>
+      </div>
+    </section>
+
+    <section class="grid two-col">
+      <div class="card">
+        <div class="card-title">Revenue Over Time</div>
+        <canvas id="chartRevenue"></canvas>
+      </div>
+      <div class="card">
+        <div class="card-title">Sales by Category</div>
+        <canvas id="chartCategory"></canvas>
+      </div>
+    </section>
+
+    <section class="grid two-col">
+      <div class="card">
+        <div class="card-title">Top Products</div>
+        <div class="table-wrap">
+          <table class="table" id="tableTopProducts">
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Units</th>
+                <th>Sales</th>
+              </tr>
+            </thead>
+            <tbody>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Orders by Channel</div>
+        <canvas id="chartChannel"></canvas>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-title">Sales Entries</div>
+      <div class="table-wrap">
+        <table class="table" id="salesTable">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Category</th>
+              <th>Product</th>
+              <th>Channel</th>
+              <th>Units</th>
+              <th>Amount (₹)</th>
+              <th>Customer</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <section id="addSaleSection" class="card hidden">
+    <div class="card-title" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+      <span>Add Sale</span>
+      <button id="closeAddSale" class="ghost" type="button">Hide</button>
+    </div>
+    <div class="panel-body">
+      <div class="form-grid">
+        <label>
+          <span>Date</span>
+          <input id="saleDate" type="date" />
+        </label>
+        <label>
+          <span>Category</span>
+          <input id="saleCategory" type="text" placeholder="e.g. Electronics" />
+        </label>
+        <label>
+          <span>Product</span>
+          <input id="saleProduct" type="text" placeholder="e.g. Headphones" />
+        </label>
+        <label>
+          <span>Channel</span>
+          <select id="saleChannel">
+            <option>in-store</option>
+            <option>online</option>
+            <option>Marketplace</option>
+          </select>
+        </label>
+        <label>
+          <span>Amount (₹)</span>
+          <input id="saleAmount" type="number" step="0.01" min="0" placeholder="1000" />
+        </label>
+        <label>
+          <span>Units</span>
+          <input id="saleUnits" type="number" min="1" step="1" value="1" />
+        </label>
+        <label>
+          <span>Customer Name</span>
+          <input id="saleCustomer" type="text" placeholder="e.g. John Smith" />
+        </label>
+      </div>
+    </div>
+    <div class="panel-actions">
+      <button id="saveSale" class="primary" type="button">Save</button>
+    </div>
+  </section>
+
+  <footer class="app-footer">
+    <span>Static demo • No build tools required</span>
+  </footer>
+
+  <script src="./app.js"></script>
+  <script>
+    // Initialize date range from saved state or default to last 30 days
+    (function initDates() {
+      const fmt = d => d.toISOString().slice(0,10);
+      try {
+        const saved = JSON.parse(localStorage.getItem('salesDateRangeV1') || 'null');
+        if (saved && saved.start && saved.end) {
+          document.getElementById('dateStart').value = saved.start;
+          document.getElementById('dateEnd').value = saved.end;
+          return;
+        }
+      } catch (_) {}
+      const end = new Date();
+      const start = new Date();
+      start.setDate(end.getDate() - 29);
+      document.getElementById('dateStart').value = fmt(start);
+      document.getElementById('dateEnd').value = fmt(end);
+    })();
+  </script>
+</body>
+</html>
+
+
